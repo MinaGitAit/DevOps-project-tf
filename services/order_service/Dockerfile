@@ -1,0 +1,10 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY services/common services/common
+COPY services/order_service services/order_service
+RUN useradd --create-home appuser
+USER appuser
+EXPOSE 8004
+CMD ["uvicorn", "services.order_service.main:app", "--host", "0.0.0.0", "--port", "8004"]
