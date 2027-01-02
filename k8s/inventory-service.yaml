@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-service
+  namespace: shopsphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-service
+  template:
+    metadata:
+      labels:
+        app: inventory-service
+    spec:
+      containers:
+        - name: inventory-service
+          image: microservice-for-devops-inventory-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8005
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://shopsphere:$(DB_PASSWORD)@postgres:5432/inventory_db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-service
+  namespace: shopsphere
+spec:
+  selector:
+    app: inventory-service
+  ports:
+    - port: 8005

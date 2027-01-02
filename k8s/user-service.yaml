@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: shopsphere
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: microservice-for-devops-user-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://shopsphere:$(DB_PASSWORD)@postgres:5432/user_db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: shopsphere
+spec:
+  selector:
+    app: user-service
+  ports:
+    - port: 8001
